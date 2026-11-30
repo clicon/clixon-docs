@@ -161,6 +161,10 @@ The detail area levels are the following:
 - ``detail2``   Extra details
 - ``detail3``   Probably more detail than you want
 
+Some other combination flags are:
+- ``timing``    Combine with subject-area flags to obtain instrumentation timing (when implemented)
+- ``trunc``     Explitly truncate debug messages, default is 160 bytes
+
 You can combine flags, so that, for example ``-D 5`` means default + detailed, but no packet debugs.  Similarly, some messages require multiple flags, like XML + DETAIL would be ``-D 20``.
 
 Extending debug flags
