@@ -184,8 +184,6 @@ RESTCONF event notification as described in RFC7950 section 6 is supported as fo
 
 * Limited to regular subscription, start-time and stop-time
 
-`NMDA` is partly supported according to `RFC 8324 <https://tools.ietf.org/html/rfc8342>`_ and `RFC 8527 <https://tools.ietf.org/html/rfc8527>`_. With-defaults and with-origin are not implemented.
-
 `RFC 8072: YANG Patch Media Type <https://www.rfc-editor.org/rfc/rfc8072.txt>`_ is not implemented.
 
 In the native mode, Clixon also supports:
@@ -194,6 +192,24 @@ In the native mode, Clixon also supports:
 * HTTP/2 as transport implemented by libnghttp2 (RFC7540),
 * Transport Layer Security (TLS) implemented by libopenssl, versions 1.1.1 and 3.0
 * ALPN as defined in RFC 7301 for http/1, http/2 protocol selection by libopenssl
+
+NMDA
+----
+Clixon implements the datastore resources of `RFC 8527: RESTCONF Extensions to Support the Network Management Datastore Architecture <https://www.rfc-editor.org/rfc/rfc8527.txt>`_, see also `RFC 8342 <https://www.rfc-editor.org/rfc/rfc8342.txt>`_:
+
+* ``{+restconf}/ds/ietf-datastores:running``, ``candidate`` and ``startup`` refer to that datastore and return configuration data only. ``startup`` is available only if the ``:startup`` feature is enabled.
+* ``{+restconf}/ds/ietf-datastores:operational`` returns configuration in use and state data, as ``{+restconf}/data`` does.
+* ``running``, ``startup`` and ``operational`` are read-only: PUT, PATCH, POST and DELETE return ``405 Method Not Allowed``.
+* Edits of ``candidate`` are committed, as for ``{+restconf}/data`` (RFC 8040 Sec 1.4).
+* The supported datastores are announced in the ``datastore`` list of the YANG library (RFC 8525).
+
+The following are *not* implemented:
+
+* The ``intended`` and ``dynamic`` datastores
+* The ``with-origin`` query parameter and ``ietf-origin`` annotations
+* The ``with-operational-defaults`` capability
+* YANG actions on ``operational``
+* NETCONF ``<get-data>`` and ``<edit-data>`` (RFC 8526)
 
 SNMP
 ====
@@ -271,11 +287,28 @@ Pagination
 ==========
 The pagination solution is based on the following drafts:
 
-- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-14.html>`_
-- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-nc-13.html>`_
-- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-rc-12.html>`_
+- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-15.html>`_
+- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-nc-14.html>`_
+- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-rc-13.html>`_
 
-Clixon implements all attributes except `cursor`, `locale`, `sublist-limit` and `remaining`.
+Clixon implements:
+
+- NETCONF ``<get>`` and ``<get-config>`` with ``list-pagination`` input parameters,
+- Query parameters: ``where``, ``sort-by``, ``direction``, ``offset``, ``limit``, ``cursor`` (NETCONF only, single-key lists)
+  and ``locale`` (validated only).
+- Annotations: ``remaining``, ``next`` and ``previous``.
+- Errors: error-type ``protocol`` with error-app-tags ``offset-out-of-range``,
+  ``cursor-not-found`` and ``locale-unavailable``.
+
+Clixon does not support:
+
+- Query parameter ``sublist-limit``
+- ``locale`` collation and the ``locale`` annotation
+- ``cursor`` on leaf-lists, multi-key lists, in RESTCONF, or combined with
+  ``where``, ``sort-by``, ``direction`` or ``offset``
+- ``locale`` in RESTCONF
+- Cursor integrity protection and session binding
+- The ``constrained``, ``indexed`` and ``cursor-supported`` system-capabilities (Section 3.3)
 
 See :ref:`Pagination section <clixon_pagination>` for more info.
 

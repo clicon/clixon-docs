@@ -16,14 +16,14 @@ Overview
 ========
 The pagination solution is based on the following drafts:
 
-- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-14.html>`_
-- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-nc-13.html>`_
-- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-rc-12.html>`_
+- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-15.html>`_
+- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-nc-14.html>`_
+- `<https://www.ietf.org/archive/id/draft-ietf-netconf-list-pagination-rc-13.html>`_
 
 The drafts define two YANGs:
 
-- ietf-list-pagination@2026-10-09.yang
-- ietf-list-pagination-nc@2026-10-09.yang
+- ietf-list-pagination@2026-10-30.yang
+- ietf-list-pagination-nc@2026-10-30.yang
   
 For example, the following requests a list of 120 items in chunks of 20::
 
@@ -36,10 +36,10 @@ This is referred to as `stateless` pagination, since the state may
 change between "get" calls. For paging of a consistent snapshot view,
 consider `locked` pagination.
 
-The pagination in Clixon currently implements the `offset`, `limit`, `where`, `sort-by` and `direction` attributes.
+The pagination in Clixon implements the `where`, `sort-by`, `direction`, `offset`, `limit` and `cursor` parameters, and the `remaining`, `next` and `previous` annotations.
 
 .. note::
-        Clixon does currently not implement the `cursor`, `locale`, `sublist-limit` and `remaining`.
+        Clixon validates but does not sort according to `locale`, and does not implement `sublist-limit`. See :ref:`standards <clixon_standards>` for details and deviations.
 
 Locked pagination
 =================
@@ -67,15 +67,17 @@ Pagination protocol
 ===================
 In RESTCONF a pagination request looks as follows::
    
-   GET /localhost/restconf/data/example-social:members/uint8-numbers?offset=20&limit=10 HTTP/1.1
+   GET /restconf/data/example-social:members/member=alice/favorites/uint8-numbers?offset=20&limit=10 HTTP/1.1
    Host: example.com
-   Accept: application/yang-collection+json
+   Accept: application/yang-data+json
+
+Use ``Accept: application/yang-data+xml-list`` for XML, where the entries are wrapped in an ``<xml-list>`` element. A list can also be targeted without keys, eg ``example-social:members/member?limit=2``.
 
 In NETCONF a similar request is::
 
    <rpc>
       <get>
-         <filter type="xpath" select="/es:members/es:uint8-numbers" xmlns:es="http://example.com/ns/example-social"/>
+         <filter type="xpath" select="/es:members/es:member[es:member-id='alice']/es:favorites/es:uint8-numbers" xmlns:es="http://example.com/ns/example-social"/>
          <list-pagination xmlns="urn:ietf:params:xml:ns:yang:ietf-list-pagination-nc">
    	    <offset>20</offset>
 	    <limit>10</limit>
@@ -83,7 +85,7 @@ In NETCONF a similar request is::
       </get>
    </rpc>
 
-In return, Clixon returns a reply with the requested number of entries (in NETCONF)::
+In return, Clixon returns a reply with the requested number of entries (in NETCONF). The first returned entry is annotated with the number of `remaining` entries not returned, in this example assuming 50 entries in total::
 
    <rpc-reply>
       <data>
@@ -94,7 +96,7 @@ In return, Clixon returns a reply with the requested number of entries (in NETCO
 	          <post-visibility>public</post-visibility>
 	       </privacy-settings>
 	       <favorites>
-	          <uint8-numbers>20</uint8-numbers>
+	          <uint8-numbers lpg:remaining="20" xmlns:lpg="urn:ietf:params:xml:ns:yang:ietf-list-pagination">20</uint8-numbers>
   	          <uint8-numbers>21</uint8-numbers>
                   ...
     	          <uint8-numbers>29</uint8-numbers>
