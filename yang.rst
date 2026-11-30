@@ -292,8 +292,6 @@ CLICON_YANG_SCHEMA_MOUNT
   Enable YANG library support as state data according to RFC8525. Should be set to: ``true``
 CLICON_YANG_DOMAIN_DIR
   Virtual directory for YANG isolation domains.
-CLICON_YANG_SCHEMA_MOUNT_SHARE
-  For optimization purposes, share same YANGs of same moint-points
 
 YANG
 ----

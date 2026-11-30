@@ -668,7 +668,7 @@ There is support for URI path internal redirect to a file called
 
 RESTCONF stream notifications
 =============================
-Clixon has an experimental RESTCONF event stream implementations following
+Clixon has an experimental RESTCONF event stream implementation following
 RFC8040 Section 6 using Server-Sent Events (SSE).
 
 Limitations are:
@@ -678,6 +678,8 @@ Limitations are:
 
 Example: set the Clixon configuration options::
 
+  <CLICON_STREAM_URL>https://example.com</CLICON_STREAM_URL>
+  <CLICON_STREAM_PATH>streams</CLICON_STREAM_PATH>
   <CLICON_STREAM_RETENTION>3600</CLICON_STREAM_RETENTION>
 
 In this example, the stream ``example`` is accessed with ``https://example.com/streams/example``.
@@ -703,12 +705,15 @@ You can also specify start and stop time. Start-time enables replay of existing 
 
    curl -H "Accept: text/event-stream" -s -X GET http://localhost/streams/EXAMPLE?start-time=2014-10-25T10:02:00&stop-time=2014-10-25T12:31:00
 
-Fcgi stream options
--------------------
-The following options apply only for fcgi mode and notification streams:
+Stream options
+--------------
+The following options apply for notification streams:
 
 CLICON_STREAM_DISCOVERY_RFC8040
   Enable monitoring information for the RESTCONF protocol from RFC 8040
 
+CLICON_STREAM_URL
+  Base URL of the RFC 8040 stream access location (default ``https://localhost``).
+
 CLICON_STREAM_PATH
-  Stream path appended to CLICON_STREAM_URL to form stream subscription URL
+  Stream path appended to CLICON_STREAM_URL to form the stream access location (default ``streams``)
