@@ -24,8 +24,10 @@ CLICON_STREAM_DISCOVERY_RFC5277
    Enable event stream discovery as described in RFC 5277. This is the main option and should be ``true``.
 CLICON_STREAM_DISCOVERY_RFC8040
    Enable monitoring information, including streams, for RESTCONF
+CLICON_STREAM_URL
+   Base URL of the RESTCONF stream access location, default is ``https://localhost``. See "RESTCONF stream notifications" in the :ref:`RESTCONF section<clixon_restconf>`
 CLICON_STREAM_PATH
-   Stream path appended to URI to form, default is `stream`
+   Stream path appended to CLICON_STREAM_URL to form the stream access location, default is ``streams``
 CLICON_STREAM_RETENTION
    Retention for stream replay buffers in seconds
 

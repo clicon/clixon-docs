@@ -157,6 +157,9 @@ Private candidate
 -----------------
 Clixon implements private candidate as defined in `NETCONF and RESTCONF Private Candidate Datastores <https://datatracker.ietf.org/doc/html/draft-ietf-netconf-privcand-08>`_ with the following restrictions:
 
+* The server either supports `shared` or `privcand` exclusively, not both
+  * A client requesting `shared` on a privcand server is accepted but receives an rpc-error on first appropriate RPC (e.g., edit-config)
+  * A client requesting `privcand` on a shared server fails on capability exchange with a logging message.
 * ``revert-on-conflict`` is the only resolution mode supported
 * No augments on `compare` operation
 * Leaf-list conflict resolution fine-grained as opposed to draft
@@ -323,7 +326,6 @@ Clixon implements JSON according to:
 - `ECMA JSON Data Interchange Syntax <http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf>`_
 - `RFC 7951 JSON Encoding of Data Modeled with YANG <https://www.rfc-editor.org/rfc/rfc7951.txt>`_.
 - `RFC 8259 The JavaScript Object Notation (JSON) Data Interchange Format <https://www.rfc-editor.org/rfc/rfc8259.txt>`_
-
 
 gRPC/gNMI
 =========
